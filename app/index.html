@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laser Ops Base</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#121417">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--fg:#14161a;--mute:#5d6470;--line:#d9dce2;--acc:#e8590c;--ok:#2b8a3e;--bad:#c92a2a;--ta:#e03131;--tb:#1971c2;--ffa:#7048e8}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--card:#1c1f24;--fg:#eef0f3;--mute:#9aa2ad;--line:#2e333a;--acc:#ff7a2e;--ok:#51cf66;--bad:#ff6b6b;--ta:#ff6b6b;--tb:#4dabf7;--ffa:#9775fa}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0;letter-spacing:.5px}h1 b{color:var(--acc)}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);margin:20px 0 8px}
+main{max-width:720px;margin:0 auto;padding:0 16px 40px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+button.big{width:100%;padding:16px;font-size:18px;margin-top:16px}
+button:disabled{opacity:.4}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hint{color:var(--mute);font-size:14px;margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;display:grid;grid-template-columns:1fr auto;gap:6px}
+.card .nm{font-weight:700;font-size:17px;cursor:pointer}
+.card .meta{color:var(--mute);font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--bad)}
+.dot.up{background:var(--ok)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+select,input{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);min-width:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:12px}
+.seg button{border-radius:0;background:transparent;color:var(--fg);font-weight:600}
+.seg button.on{background:var(--acc);color:#fff}
+.timer{font-size:56px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:12px 0}
+.timer.cd{color:var(--acc)}
+.timer.frenzy{color:var(--bad)}
+#frenzy{text-align:center;font-weight:800;color:var(--bad);letter-spacing:2px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mute);text-transform:uppercase}
+td.sc{font-weight:800;font-size:18px}
+tr.me td:first-child{font-weight:800}
+.t0{border-left:4px solid var(--ta)}.t1{border-left:4px solid var(--tb)}.t2{border-left:4px solid var(--ffa)}
+#feed{list-style:none;padding:0;margin:12px 0;font-size:14px;max-height:40vh;overflow:auto}
+#feed li{padding:4px 0;border-bottom:1px solid var(--line)}
+#feed time{color:var(--mute);margin-right:8px;font-variant-numeric:tabular-nums}
+.banner{text-align:center;font-size:26px;font-weight:800;margin:16px 0}
+.warn{background:var(--card);border:1px solid var(--bad);border-radius:10px;padding:10px;margin:8px 0}
+.off{opacity:.55}
+.mention{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;justify-content:space-between;gap:8px}
+.mention b{color:var(--acc)}
+.mine{display:flex;justify-content:space-around;text-align:center;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.mine b{display:block;font-size:30px}
+.mine span{color:var(--mute);font-size:12px;text-transform:uppercase}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--fg);padding:16px;width:min(560px,94vw);max-height:90vh}
+dialog::backdrop{background:#0008}
+.stars{color:var(--acc);letter-spacing:2px;font-size:15px}
+.ustat{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ustat small{display:block;color:var(--mute);font-size:13px}
+.pts{font-size:22px;font-weight:800;color:var(--acc)}
+button.mini{padding:6px 10px;font-size:14px}
+.xpline{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.xpline small{color:var(--mute)}
+.lvup{color:var(--ok);font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>Laser Ops <b>Base</b></h1><span id="conn" class="hint"></span></header>
+<main>
+<section id="setup">
+  <div class="seg"><button id="pm_base">One phone hosts</button><button id="pm_sync">Phone per player</button></div>
+
+  <div id="syncbox" hidden>
+    <h2>Relay</h2>
+    <p class="hint">Every player's phone joins the same relay and room. Connect your own blaster below.</p>
+    <div class="grid">
+      <label>Relay address<input id="relay" placeholder="ws://192.168.0.48:47811"></label>
+      <label>Room<input id="room" placeholder="game"></label>
+    </div>
+    <div class="row" style="margin-top:8px"><button id="sconnect">Connect</button><span id="sstatus" class="hint"></span></div>
+    <div id="roster"></div>
+  </div>
+
+  <h2 id="blh">Blasters</h2>
+  <p class="hint" id="blhint">Switch each blaster on <b>while holding the trigger</b>, then tap Add. Tap a name to rename the player.</p>
+  <div class="row"><button id="add">+ Add blaster</button><button id="demo" class="ghost">+ Demo blaster</button></div>
+  <p id="nobt" class="warn" hidden>This browser has no Web Bluetooth. Use Chrome or Edge on Android or Windows, opened via http://localhost or https.</p>
+  <div id="list"></div>
+  <label class="hint" style="display:block;margin-top:8px">Blaster volume <b class="volv"></b>
+    <input class="vol" type="range" min="0" max="31" step="1" style="width:100%"></label>
+  <div class="row" style="margin-top:8px"><button id="free" class="ghost">Free play (no scoring)</button><button id="freeend" class="ghost" hidden>End free play</button></div>
+  <label class="hint" style="display:block;margin-top:6px"><input type="checkbox" id="free1"> Ad hoc style: 1 life, rejoin from here</label>
+  <label class="hint" style="display:block;margin-top:6px"><input type="checkbox" id="useup"> Use blaster upgrades (stars bought with level points) in games</label>
+  <p id="freeinfo" class="hint" hidden></p>
+
+  <div id="settings">
+  <h2>Match</h2>
+  <div class="grid">
+    <label>Mode<select id="mode"><option value="ffa">Free-for-all</option><option value="team">Team battle</option><option value="lms">Last Man Standing</option><option value="custom">Custom</option></select></label>
+    <label>Length (minutes)<input id="mins" type="number" value="5" min="1" max="60"></label>
+    <label>Lives<select id="lives"><option value="255">Unlimited</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select></label>
+    <label>Countdown (seconds)<input id="cd" type="number" value="10" min="0" max="60"></label>
+  </div>
+  <p id="modeinfo" class="hint"></p>
+  <div id="custom" class="grid" hidden>
+    <label>Teams<select id="c_teams"><option value="0">No (everyone for themselves)</option><option value="1">Yes (Red vs Blue)</option></select></label>
+    <label>Final Frenzy (last seconds ×2, 0 = off)<input id="c_frenzy" type="number" value="30" min="0" max="300"></label>
+    <label>Points per kill<input id="c_kill" type="number" value="25"></label>
+    <label>Points per hit<input id="c_hit" type="number" value="1"></label>
+    <label>Points per death<input id="c_death" type="number" value="-5"></label>
+    <label>Points per team heal<input id="c_heal" type="number" value="1"></label>
+    <label>Respawn countdown (seconds)<input id="c_cool" type="number" value="10" min="1" max="60"></label>
+  </div>
+  </div>
+  <p id="waithost" class="hint" hidden>Waiting for the host to start the match…</p>
+  <button id="start" class="big" disabled>Start match</button>
+</section>
+
+<section id="live" hidden>
+  <div id="timer" class="timer">0:00</div>
+  <div id="frenzy" hidden>FINAL FRENZY · POINTS ×2</div>
+  <div id="minebox"></div>
+  <div id="waiting"></div>
+  <table id="board"></table>
+  <div class="row" style="margin-top:12px"><button id="endnow" class="ghost">End match now</button></div>
+  <label class="hint" style="display:block;margin-top:8px">Blaster volume <b class="volv"></b>
+    <input class="vol" type="range" min="0" max="31" step="1" style="width:100%"></label>
+  <ol id="feed"></ol>
+</section>
+
+<section id="result" hidden>
+  <div id="banner" class="banner"></div>
+  <table id="final"></table>
+  <div id="mentions"></div>
+  <div id="xp"></div>
+  <p class="hint" id="resnote"></p>
+  <button id="again" class="big">Back to lobby</button>
+</section>
+</main>
+<dialog id="upg"><div id="upgbody"></div>
+  <div class="row" style="margin-top:14px;justify-content:space-between"><span class="row"><button class="ghost mini" data-urefund>Refund points</button><button class="ghost mini" data-ufactory>Factory stats</button></span><button id="upgclose">Done</button></div>
+</dialog>
+
+<script>
+"use strict";
+const SVC = "073e1435-85d1-455c-97cd-0b8262f20eac";
+const NOTI = "073e1382-85d1-455c-97cd-0b8262f20eac";
+const WR = "073e1383-85d1-455c-97cd-0b8262f20eac";
+// Defaults taken from the original game's mode tables.
+const PRESETS = {
+  ffa: { teams: false, lives: 255, kill: 25, hit: 1, death: -5, heal: 0, frenzy: 30, cool: 10,
+    info: "Everyone for themselves. Kill +25, hit +1, death −5. Last 30 s count double." },
+  team: { teams: true, lives: 255, kill: 25, hit: 1, death: -5, heal: 1, frenzy: 30, cool: 10,
+    info: "Red vs Blue. Kill +25, hit +1, death −5, healing a teammate +1. Last 30 s count double." },
+  lms: { teams: false, lives: 5, kill: 10, hit: 1, death: -5, heal: 0, frenzy: 30, cool: 10,
+    info: "Everyone gets 5 lives; the match ends when one player is left. Kill +10, hit +1, death −5. Last 30 s count double." },
+};
+const TEAMNAME = ["Red", "Blue", "FFA"];
+const TYPES = ["AlphaPoint", "DeltaBurst", "Sidearm", "Sniper", "Uzi"];
+const BATT = { 0: [550, 829], 1: [566, 843] };
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+const AS = new URLSearchParams(location.search).get("as") || "";   // ?as=2 = second player in another tab (testing)
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem("lob" + AS + ":" + k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem("lob" + AS + ":" + k, JSON.stringify(v)); } catch {} }
+};
+// Blaster volume 0..31 (0x5B, same range as the original app; 31 = loudest, blaster default)
+const volume = () => { const v = store.get("vol"); return Number.isInteger(v) ? v : 31; };
+const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+const sign = n => (n > 0 ? "+" : "") + n;
+
+const blasters = [];   // blasters connected to THIS phone
+let match = null;
+let phase = "lobby";   // lobby | countdown | live | ending | result
+let playMode = store.get("playMode") || "base";   // base = one phone hosts, sync = phone per player
+
+// ---------- sound (own simple beeps) ----------
+let actx = null;
+function beep(freq = 880, ms = 120) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = freq; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(0.2, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + ms / 1000);
+    o.start(); o.stop(actx.currentTime + ms / 1000);
+  } catch {}
+}
+
+// ---------- blaster connection ----------
+class Blaster {
+  constructor(dev) {
+    this.dev = dev;
+    this.key = dev ? dev.id : "demo" + Math.random().toString(36).slice(2, 7);
+    const saved = store.get(this.key) || {};
+    this.name = saved.name || (dev ? (dev.name || "Blaster") : "Demo") + " " + (blasters.length + 1);
+    this.team = saved.team ?? (blasters.length % 2);
+    this.up = false; this.want = true; this.q = Promise.resolve(); this.waiters = [];
+    this.hp = null; this.maxHP = null; this.ammo = null; this.batt = null; this.type = null; this.level = null;
+    this.pid = 0; this.lastHitBy = null; this.livesLeft = null; this.alive = true; this.shots = 0;
+    this.onValue = e => this.onData(new Uint8Array(e.target.value.buffer.slice(0)));
+  }
+  save() { store.set(this.key, { name: this.name, team: this.team }); }
+  async connect() {
+    const server = await withTimeout(this.dev.gatt.connect(), 15000);
+    const s = await server.getPrimaryService(SVC);
+    this.n = await s.getCharacteristic(NOTI);
+    this.w = await s.getCharacteristic(WR);
+    this.n.removeEventListener("characteristicvaluechanged", this.onValue);
+    this.n.addEventListener("characteristicvaluechanged", this.onValue);
+    await this.n.startNotifications();
+    this.up = true;
+    this.send([0x5B, volume()]);   // volume isn't kept by the blaster: send it on every connect
+  }
+  async write(bytes) { await this.w.writeValueWithoutResponse(new Uint8Array(bytes)); }
+  send(bytes) {
+    this.q = this.q.then(async () => {
+      if (!this.up) return;
+      try { await this.write(bytes); } catch (e) { console.warn(this.name, "write failed", e); }
+      await sleep(40);
+    });
+    return this.q;
+  }
+  request(bytes, code, check, ms = 2000) {
+    return new Promise(res => {
+      const w = { code, check, res: null };
+      const t = setTimeout(() => { this.waiters = this.waiters.filter(x => x !== w); res(null); }, ms);
+      w.res = d => { clearTimeout(t); res(d); };
+      this.waiters.push(w);
+      this.send(bytes);
+    });
+  }
+  onData(d) {
+    const i = this.waiters.findIndex(w => w.code === d[0] && (!w.check || w.check(d)));
+    if (i >= 0) this.waiters.splice(i, 1)[0].res(d);
+    if (!match && freeState()) {   // free play: track who is out (ad hoc style)
+      if (d[0] === 0x3E && d[2] === 0) { this.freeOut = true; render(); }
+      else if (d[0] === 0x3F && this.freeOut) { this.freeOut = false; render(); }
+    }
+    handleReport(this, d);
+  }
+  disconnect() { this.want = false; try { this.dev.gatt.disconnect(); } catch {} }
+  async info() {
+    const a = await this.request([0x35], 0x35);
+    if (a && a.length >= 13) { this.attr = Array.from(a); this.type = a[6]; this.maxHP = a[7]; this.level = a[8]; this.maxAmmo = a[2]; this.hp ??= a[7]; this.ammo ??= a[2]; }
+    const m = await this.request([0x20], 0x20);   // MAC: keeps a blaster's progress even if the browser forgets the device
+    if (m && m.length >= 7) this.mac = Array.from(m.slice(1, 7), x => x.toString(16).padStart(2, "0")).join(":");
+    if (this.attr) progInit(this);
+    const b = await this.request([0x51], 0x51);
+    if (b) this.batt = (b[1] << 8) | b[2];
+  }
+}
+
+// Simulated blaster for trying the app without hardware.
+class DemoBlaster extends Blaster {
+  constructor() {
+    super(null);
+    this.sim = { hp: 10, ammo: 10, deaths: 0, lives: 255, livesLeft: 255, inGame: false, shots: 0, stats: {}, team: 2, pid: 0, cool: 10,
+      maxHP: 10, maxAmmo: 10, dmg: 2, snd: 0, mac: Array.from({ length: 6 }, () => Math.floor(Math.random() * 256)) };
+  }
+  async connect() { await sleep(300); this.up = true; }
+  disconnect() { this.want = false; this.up = false; }
+  emit(arr) { // keep message order like a real blaster
+    const now = Date.now(); this.nextAt = Math.max(now + 20 + Math.random() * 40, (this.nextAt || 0) + 5);
+    setTimeout(() => this.onData(new Uint8Array(arr)), this.nextAt - now);
+  }
+  async write(b) {
+    const s = this.sim, c = b[0];
+    if (c === 0x35) this.emit([0x35, s.snd, s.maxAmmo, s.dmg, 2, 1, 0, s.maxHP, 3, 24, 22, 0, 10]);
+    else if (c === 0x20) this.emit([0x20, ...s.mac]);
+    else if (c === 0x36) { s.snd = b[1]; s.maxAmmo = b[2]; s.dmg = b[3]; s.maxHP = b[7]; }
+    else if (c === 0x51) this.emit([0x51, 3, 0x20]);
+    else if (c === 0x49) { s.pid = b[1]; s.team = b[2]; }
+    else if (c === 0x4A) { s.lives = b[3]; s.cool = b[2]; }
+    else if (c === 0x41) { s.inGame = true; s.deaths = 0; s.livesLeft = s.lives; s.hp = s.maxHP; s.ammo = s.maxAmmo; s.shots = 0; }
+    else if (c === 0x42) s.inGame = false;
+    else if (c === 0x40) this.emit([0x40, s.deaths, s.ammo, s.hp, s.maxHP, s.livesLeft, 0, 0, 0, 0, 0, 0]);
+    else if (c === 0x47) this.emit([0x47, s.shots >> 8, s.shots & 255]);
+    else if (c === 0x54) { const st = s.stats[b[1]] || { h: 0, e: 0 }; this.emit([0x54, st.h >> 8, st.h & 255, st.e, b[1]]); }
+  }
+  canPlay() { return this.up && this.sim.inGame && this.sim.hp > 0; }
+  shoot(victim) {
+    const s = this.sim; if (!this.canPlay()) return;
+    if (s.ammo === 0) { s.ammo = s.maxAmmo; this.emit([0x52]); this.emit([0x31, s.maxAmmo]); return; }
+    s.ammo--; s.shots++; this.emit([0x49]); this.emit([0x32, s.dmg, s.ammo]);
+    if (victim && victim.canPlay() && Math.random() < 0.7) victim.takeHit(this.sim);
+  }
+  takeHit(sh) { // sh = {team, pid} of the shooter
+    const s = this.sim; if (!this.canPlay()) return;
+    const heal = s.team !== 2 && sh.team === s.team;
+    const st = s.stats[sh.pid] ||= { h: 0, e: 0 }, dmg = sh.dmg || 2;
+    st.h++;
+    s.hp = heal ? Math.min(s.maxHP, s.hp + dmg) : Math.max(0, s.hp - dmg);
+    this.emit([0x30, sh.team, sh.pid, dmg, s.hp]);
+    if (s.hp === 0) {
+      s.deaths++; st.e++; if (s.livesLeft !== 255) s.livesLeft--;
+      this.emit([0x3E, s.deaths, s.livesLeft]);
+      if (s.livesLeft > 0) setTimeout(() => { if (s.inGame) { s.hp = s.maxHP; s.ammo = s.maxAmmo; this.emit([0x3F]); } }, s.cool * 500);
+    }
+  }
+}
+setInterval(() => {
+  if (playMode === "base") {
+    const demos = blasters.filter(b => b instanceof DemoBlaster && b.canPlay());
+    if (demos.length < 2) return;
+    const sh = demos[Math.floor(Math.random() * demos.length)];
+    const others = demos.filter(d => d !== sh);
+    sh.shoot(others[Math.floor(Math.random() * others.length)]);
+  } else { // phone per player: our demo shoots, and gets hit by the other players
+    const me = blasters[0];
+    if (!(me instanceof DemoBlaster) || !me.canPlay() || !match) return;
+    const others = match.players.filter(p => p.key !== sync.id);
+    if (Math.random() < 0.5 || !others.length) me.shoot(null);
+    else { const o = others[Math.floor(Math.random() * others.length)]; if (Math.random() < 0.7) me.takeHit({ team: o.gameTeam, pid: o.pid }); }
+  }
+}, 900);
+
+function watchDisconnect(b) {
+  if (!b.dev) return;
+  b.dev.addEventListener("gattserverdisconnected", () => {
+    if (!b.up) return;
+    b.up = false; render(); sendProfile();
+    emit({ t: "link", k: playerKey(b), up: false });
+    reconnectLoop(b);
+  });
+}
+async function reconnectLoop(b) {
+  while (b.want && !b.up) {
+    try {
+      await b.connect();
+      emit({ t: "link", k: playerKey(b), up: true });
+      if (match && phase === "live") syncAfterReconnect(b);
+      render(); sendProfile();
+    } catch { await sleep(3000); }
+  }
+}
+async function syncAfterReconnect(b) {
+  const u = await b.request([0x40], 0x40);
+  if (u) { b.ammo = u[2]; b.hp = u[3]; emit({ t: "deaths", k: playerKey(b), deaths: u[1], lives: u[5], hp: u[3], ammo: u[2] }); }
+}
+
+async function addBlaster() {
+  let dev;
+  try { dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [SVC] }] }); } catch (e) { return; }
+  if (blasters.some(b => b.key === dev.id)) { const b = blasters.find(b => b.key === dev.id); b.want = true; if (!b.up) reconnectLoop(b); return; }
+  const b = new Blaster(dev);
+  blasters.push(b); watchDisconnect(b); render();
+  try { await b.connect(); await b.info(); } catch (e) { alert("Could not connect: " + e.message); reconnectLoop(b); }
+  render(); sendProfile();
+}
+async function addDemo() {
+  const b = new DemoBlaster(); blasters.push(b);
+  await b.connect(); await b.info(); render(); sendProfile();
+}
+
+// ---------- blaster reports → match events ----------
+// In "one phone hosts" events are applied directly; with a phone per player they go
+// through the relay, which sends them to every phone (including this one) in one order.
+function playerKey(b) { return playMode === "sync" ? sync.id : b.key; }
+function emit(ev) {
+  if (!match || phase !== "live") return;
+  if (match.synced) sync.send({ type: "ev", ev }); else applyEvent(ev);
+}
+function emitState(b) { emit({ t: "state", k: playerKey(b), hp: b.hp, ammo: b.ammo, shots: b.shots }); }
+
+function handleReport(b, d) {
+  const c = d[0];
+  if (c === 0x30) { b.hp = d[4]; emit({ t: "hit", k: playerKey(b), sp: d[2], st: d[1], hp: d[4] }); }
+  else if (c === 0x3E) { b.hp = 0; const lives = d.length > 2 ? d[2] : null; emit({ t: "elim", k: playerKey(b), lives }); }
+  else if (c === 0x3F) { b.hp = b.maxHP; b.ammo = b.maxAmmo; emit({ t: "respawn", k: playerKey(b) }); }
+  else if (c === 0x38) { b.hp = d[1]; emitState(b); }
+  else if (c === 0x31 || c === 0x3A) { b.ammo = d[1]; emitState(b); }
+  else if (c === 0x32) { b.ammo = d[2]; b.shots++; emitState(b); }
+  else if (c === 0x51) b.batt = (d[1] << 8) | d[2];
+  render();
+}
+
+function pair(m, victim, pid) { const v = m.pairs[victim.key] ||= {}; return v[pid] ||= { h: 0, e: 0, fh: 0, fe: 0 }; }
+function applyEvent(ev, replay) {
+  const m = match; if (!m) return;
+  if (ev.t === "go") return onGo(replay);
+  if (ev.t === "frenzy") return startFrenzy(replay);
+  if (ev.t === "end") { if (replay) { phase = "ending"; return; } return endMatch(); }
+  const P = m.byKey[ev.k]; if (!P) return;
+  const s = m.live[P.key], mult = m.frenzy ? 2 : 1;
+  if (ev.t === "hit") {
+    P.hp = ev.hp;
+    const sh = m.byPid[ev.sp], heal = m.r.teams && ev.st === P.gameTeam;
+    if (sh) {
+      const S = m.live[sh.key], p = pair(m, P, ev.sp);
+      heal ? S.heals++ : S.hits++; p.h++; if (m.frenzy) p.fh++;
+      S.score += mult * (heal ? m.r.heal : m.r.hit);
+    }
+    if (!heal) P.lastHitBy = ev.sp;
+    feed(`${sh ? sh.name : "P" + ev.sp} ${heal ? "healed" : "hit"} ${P.name} (HP ${ev.hp})`);
+  } else if (ev.t === "elim") {
+    P.hp = 0; P.alive = false; if (ev.lives != null) P.livesLeft = ev.lives;
+    s.deaths++; s.score += mult * m.r.death;
+    const k = m.byPid[P.lastHitBy];
+    if (k) { m.live[k.key].kills++; m.live[k.key].score += mult * m.r.kill; const p = pair(m, P, k.pid); p.e++; if (m.frenzy) p.fe++; }
+    const lim = m.r.lives !== 255 && ev.lives != null;
+    feed(`${P.name} eliminated${k ? " by " + k.name : ""}${lim ? ` (${ev.lives} lives left)` : ""}`);
+    if (lim && ev.lives === 0) feed(`${P.name} is out of lives`);
+    if (!replay) checkLives();
+  } else if (ev.t === "respawn") {
+    P.hp = P.maxHP; P.alive = true; feed(`${P.name} back in the game`);
+  } else if (ev.t === "state") {
+    P.hp = ev.hp; P.ammo = ev.ammo; s.shots = ev.shots || 0;
+  } else if (ev.t === "link") {
+    P.up = ev.up; feed(ev.up ? `${P.name}'s blaster reconnected` : `${P.name}'s blaster lost connection (keeps counting)`);
+  } else if (ev.t === "deaths") {
+    P.hp = ev.hp; P.ammo = ev.ammo; P.livesLeft = ev.lives;
+    if (ev.deaths > s.deaths) {
+      feed(`${P.name}: ${ev.deaths - s.deaths} elimination(s) happened while offline`);
+      s.score += (ev.deaths - s.deaths) * m.r.death; s.deaths = ev.deaths; s.offline = true;
+    }
+    if (!replay) checkLives();
+  }
+  if (!replay) render();
+}
+
+// ---------- match ----------
+function connected() { return blasters.filter(b => b.up); }
+function rules() {
+  const m = $("mode").value, v = id => +$(id).value;
+  if (m !== "custom") { const { info, ...p } = PRESETS[m]; return { ...p, mode: m, lives: v("lives") }; }
+  return { mode: m, teams: $("c_teams").value === "1", lives: v("lives"), kill: v("c_kill"), hit: v("c_hit"),
+    death: v("c_death"), heal: v("c_heal"), frenzy: Math.max(0, v("c_frenzy")), cool: Math.min(60, Math.max(1, v("c_cool"))) };
+}
+function buildMatch(r, players, synced) {
+  match = { r, secs: r.secs, players, byPid: {}, byKey: {}, live: {}, pairs: {}, base: {}, snap: null, frenzy: false, startAt: 0, synced };
+  for (const p of players) {
+    p.lastHitBy = null; p.alive = true; p.livesLeft = r.lives; p.hp = p.maxHP; p.ammo = p.ammo ?? null;
+    match.byPid[p.pid] = p; match.byKey[p.key] = p;
+    match.live[p.key] = { hits: 0, heals: 0, kills: 0, deaths: 0, shots: 0, score: 0 };
+  }
+  $("feed").innerHTML = ""; $("frenzy").hidden = true; $("waiting").innerHTML = "";
+}
+function matchRules() {
+  const r = rules();
+  r.secs = Math.max(60, +$("mins").value * 60);
+  if (r.frenzy >= r.secs) r.frenzy = 0;
+  return r;
+}
+async function setupBlaster(b, team, lives) {   // player id/team, baseline stats, game setup
+  b.gameTeam = team; b.shots = 0;
+  const cool = await prepareStats(b, match.r.cool);
+  await b.send([0x49, b.pid, team]);
+  const base = await readStats(b, match.players);
+  await b.send([0x4A, 0, cool, lives, match.secs >> 8, match.secs & 255, 0, 0, 0, 0, 0, 0]);
+  return base;
+}
+
+// One phone hosts all blasters.
+async function startMatch() {
+  const players = connected();
+  if (players.length < 1) return;
+  const r = matchRules(), cd = Math.max(0, +$("cd").value);
+  players.forEach((b, i) => { b.pid = i + 1; b.gameTeam = r.teams ? b.team : 2; });
+  buildMatch(r, players, false);
+  match.mid = "b" + Date.now();
+  phase = "countdown"; show("live");
+  try { match.wake = await navigator.wakeLock?.request("screen"); } catch {}
+  $("timer").textContent = "Setting up…"; $("timer").className = "timer cd";
+  await Promise.all(players.map(async b => { match.base[b.key] = await setupBlaster(b, b.gameTeam, r.lives); }));
+  for (let t = cd; t > 0; t--) {
+    if (phase !== "countdown") return;
+    $("timer").textContent = t; beep(t <= 3 ? 1000 : 700, 100); await sleep(1000);
+  }
+  onGo(false);
+}
+function onGo(replay) {
+  if (!replay) {
+    if (match.synced) { const b = myBlaster(); if (b && match.byKey[sync.id]) b.send([0x41, 0, 0]); }
+    else match.players.forEach(b => b.send([0x41, 0, 0]));
+    beep(1400, 400);
+    match.startAt = Date.now();
+  } else match.startAt = Date.now() - Math.max(0, (sync.serverNow - sync.goAt) * 1000);
+  phase = "live"; $("timer").className = "timer";
+  feed("Match started");
+  if (!replay) { tick(); render(); }
+}
+// Stats this blaster holds about every other player: {pid: {h, e}}
+async function readStats(b, players) {
+  const out = {};
+  for (const o of players) {
+    if (o.pid === b.pid) continue;
+    const r = await b.request([0x54, o.pid], 0x54, d => d[4] === o.pid);
+    out[o.pid] = r ? { h: (r[1] << 8) | r[2], e: r[3] } : null;
+  }
+  return out;
+}
+function tick() {
+  const m = match;
+  if (!m) return;
+  clearTimeout(m.tt);   // only one timer loop at a time
+  if (phase === "countdown" && m.cdEnd) {
+    const t = Math.ceil((m.cdEnd - Date.now()) / 1000);
+    if (t > 0 && t !== m.lastCd) { m.lastCd = t; $("timer").textContent = t; beep(t <= 3 ? 1000 : 700, 100); }
+    m.tt = setTimeout(tick, 200);
+    return;
+  }
+  if (phase !== "live") return;
+  const left = m.secs - Math.floor((Date.now() - m.startAt) / 1000);
+  $("timer").textContent = fmt(Math.max(0, left));
+  if (!m.synced) {   // with a phone per player the relay keeps time
+    if (!m.frenzy && m.r.frenzy && left <= m.r.frenzy) startFrenzy(false);
+    if (left <= 0) return endMatch();
+  }
+  if (left <= 10 && left > 0 && left !== m.lastBeep) { m.lastBeep = left; beep(900, 80); }
+  m.tt = setTimeout(tick, 250);
+}
+function startFrenzy(replay) {
+  const m = match;
+  m.frenzy = true; $("frenzy").hidden = false; $("timer").className = "timer frenzy";
+  feed(`Final Frenzy – points count double for the last ${m.r.frenzy} s`);
+  if (replay) return;
+  beep(600, 250); setTimeout(() => beep(900, 250), 300);
+  // Snapshot blaster counters so offline hits during the frenzy can be doubled correctly.
+  if (m.synced) {
+    const b = myBlaster();
+    if (b && b.up && m.byKey[sync.id]) m.snapDone = readStats(b, m.players).then(v => sync.send({ type: "data", kind: "snap", value: v }));
+  } else {
+    m.snap = {};
+    m.snapDone = Promise.all(m.players.map(async b => { m.snap[b.key] = b.up ? await readStats(b, m.players) : null; }));
+  }
+}
+function checkLives() {
+  const m = match;
+  if (!m || phase !== "live" || m.r.lives === 255 || m.ending) return;
+  const inP = m.players.filter(p => p.livesLeft == null || p.livesLeft > 0);
+  const groups = new Set(inP.map(p => m.r.teams ? p.gameTeam : p.key));
+  if (groups.size > 1) return;
+  m.ending = true;
+  feed(!inP.length ? "Nobody has lives left" : m.r.teams ? `Team ${TEAMNAME[inP[0].gameTeam]} is the last team standing` : `${inP[0].name} is the last one standing`);
+  setTimeout(() => m.synced ? sync.send({ type: "end" }) : endMatch(), 2500);
+}
+
+async function endMatch() {
+  if (phase !== "live" && phase !== "countdown") return;
+  phase = "ending"; beep(500, 600);
+  $("timer").textContent = "Match over"; $("timer").className = "timer";
+  $("frenzy").hidden = true;
+  feed("Match ended – reading stats from blasters");
+  if (match.synced) return finishOwn();
+  await Promise.all(match.players.map(b => b.send([0x42])));
+  if (match.snapDone) await match.snapDone;
+  const finals = {}, shots = {};
+  await Promise.all(match.players.map(async b => {
+    if (!b.up) { b.skip = false; render(); await waitUpOrSkip(b); }
+    finals[b.key] = b.up ? await readStats(b, match.players) : null;
+    const st = b.up ? await b.request([0x47], 0x47) : null;
+    shots[b.key] = st ? (st[1] << 8) | st[2] : null;
+  }));
+  try { match.wake?.release(); } catch {}
+  showResult(finals, shots);
+}
+// Phone per player: end our own blaster and send its numbers to the relay.
+async function finishOwn() {
+  const m = match, b = myBlaster();
+  render();
+  if (!b || !m.byKey[sync.id] || m.sentFinal || (sync.submitted[sync.id] || []).includes("final")) return;
+  m.sentFinal = true;
+  await b.send([0x42]);
+  if (m.snapDone) await m.snapDone;
+  if (!b.up) { b.skip = false; render(); await waitUpOrSkip(b); }
+  if (!b.up) return;
+  const stats = await readStats(b, m.players);
+  const st = await b.request([0x47], 0x47);
+  sync.send({ type: "data", kind: "final", value: { stats, shots: st ? (st[1] << 8) | st[2] : null } });
+}
+function waitUpOrSkip(b) {
+  return new Promise(res => {
+    const iv = setInterval(() => { if (b.up || b.skip) { clearInterval(iv); res(); } }, 300);
+  });
+}
+
+// Final numbers from blaster counters: (final − baseline), with the part after the
+// frenzy snapshot counted double. Unreadable blasters fall back on live-seen events.
+function computeFinal(finals, shots) {
+  const m = match, P = m.players, R = m.r, res = {}, partial = [];
+  const sub = (a, b) => ({ h: Math.max(0, a.h - b.h), e: Math.max(0, a.e - b.e) });
+  P.forEach(p => res[p.key] = { hits: 0, heals: 0, kills: 0, deaths: 0, score: 0, shots: shots[p.key] ?? m.live[p.key].shots });
+  for (const v of P) {
+    const f = finals[v.key];
+    if (!f) partial.push(v.name);
+    for (const sh of P) {
+      if (sh === v) continue;
+      const lp = (m.pairs[v.key] || {})[sh.pid] || { h: 0, e: 0, fh: 0, fe: 0 };
+      let tot, fr;
+      if (f && f[sh.pid]) {
+        tot = sub(f[sh.pid], (m.base[v.key] || {})[sh.pid] || { h: 0, e: 0 });
+        const sn = m.snap && m.snap[v.key] && m.snap[v.key][sh.pid];
+        fr = !m.frenzy ? { h: 0, e: 0 } : sn ? sub(f[sh.pid], sn) : { h: Math.min(lp.fh, tot.h), e: Math.min(lp.fe, tot.e) };
+      } else { tot = { h: lp.h, e: lp.e }; fr = m.frenzy ? { h: lp.fh, e: lp.fe } : { h: 0, e: 0 }; }
+      const heal = R.teams && sh.gameTeam === v.gameTeam;
+      const S = res[sh.key], V = res[v.key];
+      heal ? S.heals += tot.h : S.hits += tot.h;
+      S.kills += tot.e; V.deaths += tot.e;
+      S.score += (tot.h + fr.h) * (heal ? R.heal : R.hit) + (tot.e + fr.e) * R.kill;
+      V.score += (tot.e + fr.e) * R.death;
+    }
+  }
+  return { res, partial };
+}
+
+function showResult(finals, shots) {
+  const { res, partial } = computeFinal(finals, shots);
+  const R = match.r, lms = R.lives !== 255 && !R.teams;
+  try { match.wake?.release(); } catch {}
+  phase = "result"; show("result");
+  const standing = p => p.livesLeft == null || p.livesLeft > 0;
+  const rows = match.players.map(p => ({ p, ...res[p.key], acc: res[p.key].shots ? (res[p.key].hits + res[p.key].heals) / res[p.key].shots : null }))
+    .sort((a, b) => (lms ? standing(b.p) - standing(a.p) : 0) || b.score - a.score);
+  let banner;
+  if (R.teams) {
+    const t = [0, 1].map(team => rows.filter(r => r.p.gameTeam === team).reduce((s, r) => s + r.score, 0));
+    banner = t[0] === t[1] ? `Draw ${t[0]} : ${t[1]}` : `Team ${TEAMNAME[t[0] > t[1] ? 0 : 1]} wins ${Math.max(...t)} : ${Math.min(...t)}`;
+  } else if (lms && rows.filter(r => standing(r.p)).length === 1) banner = `${esc(rows[0].p.name)} is the last one standing`;
+  else banner = rows.length ? `${esc(rows[0].p.name)} wins with ${rows[0].score}` : "No players";
+  $("banner").innerHTML = banner;
+  const pct = a => a == null ? "–" : Math.round(a * 100) + "%";
+  const me = match.synced ? sync.id : null;
+  $("final").innerHTML = `<tr><th>Player</th><th>K</th><th>D</th><th>Hits</th>${R.teams ? "<th>Heals</th>" : ""}<th>Acc</th><th>Score</th></tr>` +
+    rows.map(r => `<tr class="t${r.p.gameTeam} ${r.p.key === me ? "me" : ""}"><td>${esc(r.p.name)}${lms && !standing(r.p) ? " ✖" : ""}</td><td>${r.kills}</td><td>${r.deaths}</td><td>${r.hits}</td>${R.teams ? `<td>${r.heals}</td>` : ""}<td>${pct(r.acc)}</td><td class="sc">${r.score}</td></tr>`).join("");
+  const ment = [];
+  if (rows.length > 1) {
+    const star = [...rows].sort((a, b) => b.score - a.score)[0];
+    ment.push(["Star of the match", star.p.name, `${star.score} points`]);
+    const shooters = rows.filter(r => r.shots >= 5 && r.acc != null);
+    if (shooters.length) { const s = shooters.sort((a, b) => b.acc - a.acc)[0]; ment.push(["Sharpshooter", s.p.name, `${pct(s.acc)} of ${s.shots} shots hit`]); }
+    const tough = [...rows].sort((a, b) => a.deaths - b.deaths || b.score - a.score)[0];
+    ment.push(["Hardest to take down", tough.p.name, `${tough.deaths} elimination${tough.deaths === 1 ? "" : "s"}`]);
+    if (R.teams) { const med = [...rows].sort((a, b) => b.heals - a.heals)[0]; if (med.heals > 0) ment.push(["Medic", med.p.name, `${med.heals} heals`]); }
+  }
+  $("mentions").innerHTML = ment.length ? `<h2>Honourable mentions</h2>` + ment.map(([t, n, d]) => `<div class="mention"><span>${t}</span><span><b>${esc(n)}</b> · ${d}</span></div>`).join("") : "";
+  $("resnote").textContent = (partial.length ? `Could not read ${partial.join(", ")} – hits on them use what the app saw live. ` : "Read from the blasters, including time out of range. ")
+    + `Scoring: kill ${sign(R.kill)}, hit ${sign(R.hit)}, death ${sign(R.death)}${R.teams ? `, heal ${sign(R.heal)}` : ""}${match.frenzy ? `; last ${R.frenzy} s doubled` : ""}.`;
+  $("again").textContent = "Back to lobby";
+  renderXP(rows, R);
+}
+
+// ---------- phone per player: relay connection ----------
+const sync = {
+  id: store.get("cid") || (() => { const v = "p" + Math.random().toString(36).slice(2, 10); store.set("cid", v); return v; })(),
+  ws: null, want: false, online: false, queue: [], host: null, roster: [], submitted: {}, serverNow: 0, goAt: 0,
+  send(msg) {
+    if (this.online && this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify(msg));
+    else if (["ev", "data", "end"].includes(msg.type)) this.queue.push(msg);
+  }
+};
+function isHost() { return sync.host === sync.id; }
+function myBlaster() { return blasters[0] || null; }
+function myName() { const b = myBlaster(); return b ? b.name : (store.get("myname") || "Player"); }
+function sendProfile() {
+  if (playMode !== "sync" || !sync.online) return;
+  const b = myBlaster();
+  sync.send({ type: "profile", name: myName(), team: b ? b.team : 0, ready: !!(b && b.up),
+    blaster: b ? { type: b.type, level: b.attr ? levelOf(prog(b).xp) : b.level, maxHP: effMaxHP(b), batt: battPct(b), demo: b instanceof DemoBlaster } : null });
+}
+function syncConnect() {
+  sync.url = $("relay").value.trim() || "ws://192.168.0.48:47811";
+  sync.room = $("room").value.trim() || "game";
+  store.set("relay", sync.url); store.set("room", sync.room);
+  sync.want = true; syncOpen(); render();
+}
+function syncDisconnect() { sync.want = false; try { sync.ws?.close(); } catch {} sync.online = false; render(); }
+function syncOpen() {
+  let ws;
+  try { ws = new WebSocket(sync.url); } catch (e) { $("sstatus").textContent = "Bad address"; sync.want = false; return render(); }
+  sync.ws = ws;
+  $("sstatus").textContent = "Connecting…";
+  ws.onopen = () => {
+    sync.online = true;
+    ws.send(JSON.stringify({ type: "hello", room: sync.room, id: sync.id, name: myName() }));
+    sendProfile();
+    const q = sync.queue; sync.queue = []; q.forEach(m => ws.send(JSON.stringify(m)));
+    render();
+  };
+  ws.onmessage = e => { try { onMsg(JSON.parse(e.data)); } catch (err) { console.error(err); } };
+  ws.onclose = () => {
+    if (sync.ws !== ws) return;
+    sync.online = false; render();
+    if (sync.want) setTimeout(() => { if (sync.want && sync.ws === ws) syncOpen(); }, 2000);
+  };
+}
+function onMsg(m) {
+  if (m.type === "sync") return onSync(m);
+  if (m.type === "roster") {
+    sync.host = m.host; sync.roster = m.players; sync.submitted = m.submitted || {};
+    if (match && match.synced) for (const r of m.players) { const P = match.byKey[r.id]; if (P) P.online = r.online; }
+    return render();
+  }
+  if (m.type === "countdown") return onCountdown(m.cfg, m.assign, false);
+  if (m.type === "ev") return applyEvent(m.ev, false);
+  if (m.type === "result") return onResult(m.data);
+}
+async function onCountdown(cfg, assign, replay) {
+  const r = cfg.rules;
+  const players = Object.entries(assign).map(([id, a]) => ({
+    key: id, name: a.name, pid: a.pid, gameTeam: a.team, maxHP: a.maxHP || 10, ammo: null, up: true, online: true }));
+  buildMatch(r, players, true);
+  match.mid = "s" + (cfg.mid || "");
+  for (const row of sync.roster) { const P = match.byKey[row.id]; if (P) P.online = row.online; }
+  phase = "countdown"; show("live");
+  $("timer").className = "timer cd"; $("timer").textContent = "Get ready";
+  try { match.wake = await navigator.wakeLock?.request("screen"); } catch {}
+  const me = assign[sync.id], b = myBlaster();
+  if (!replay) match.cdEnd = Date.now() + (cfg.cd || 10) * 1000;
+  if (me && b) {
+    b.pid = me.pid; b.team = me.team === 2 ? b.team : me.team;
+    if (!replay) {
+      const base = await setupBlaster(b, me.team, r.lives);
+      sync.send({ type: "data", kind: "base", value: base });
+    }
+  }
+  if (!replay) tick();
+  render();
+}
+function onSync(st) {
+  sync.host = st.host; sync.roster = st.players; sync.submitted = st.submitted || {};
+  sync.serverNow = st.now; sync.goAt = st.go_at;
+  if (st.phase === "lobby") {
+    if (match && match.synced) { match = null; phase = "lobby"; show("setup"); }
+    return render();
+  }
+  if (!st.cfg) return render();
+  if (st.phase === "countdown") { onCountdown(st.cfg, st.assign, false); return; }
+  onCountdown(st.cfg, st.assign, true);
+  for (const ev of st.events) applyEvent(ev, true);
+  if (st.phase === "live") { tick(); render(); }
+  if (st.phase === "ending") { phase = "live"; endMatch(); }
+  if (st.phase === "result") onResult(st.data);
+}
+function onResult(data) {
+  if (!match) return;
+  const finals = {}, shots = {};
+  match.base = {}; match.snap = match.frenzy ? {} : null;
+  for (const p of match.players) {
+    const d = data[p.key] || {};
+    match.base[p.key] = d.base || null;
+    if (match.snap) match.snap[p.key] = d.snap || null;
+    finals[p.key] = d.final ? d.final.stats : null;
+    shots[p.key] = d.final ? d.final.shots : null;
+  }
+  showResult(finals, shots);
+}
+
+// ---------- progression (phase 5): XP, levels, points, blaster upgrades ----------
+// Tables from the original game (ProgressionData, BlasterStatConfig, GameConfigMP_*).
+// LEVELS[level-1] = [XP needed, points gained on reaching it, max stars per stat, extra sound packs unlocked]
+const LEVELS = [[0, 0, 0, 0], [125, 1, 1, 0], [375, 2, 1, 0], [825, 1, 1, 0], [1525, 2, 1, 0], [2525, 3, 1, 1], [3875, 1, 2, 1],
+  [5625, 2, 2, 1], [7625, 3, 2, 2], [9875, 1, 2, 2], [12375, 2, 2, 2], [15400, 3, 2, 3], [18700, 1, 3, 3], [22275, 2, 3, 3], [26125, 3, 3, 4]];
+// Stat value by stars (0–3) per blaster type (0 AlphaPoint, 1 DeltaBurst, 2 Sidearm). 0 stars = factory value,
+// so a blaster without stars plays exactly as before. Firing rate and reload stay as the blaster has them.
+const UPG = {
+  0: { dmg: [2, 3, 4, 5], hp: [10, 15, 20, 25], ammo: [10, 13, 16, 20] },
+  1: { dmg: [1, 2, 3, 4], hp: [10, 15, 20, 25], ammo: [18, 24, 30, 36] },
+  2: { dmg: [2, 3, 4, 5], hp: [10, 15, 20, 25], ammo: [12, 16, 20, 24] },
+};
+const REACT_STEP = 2;   // Reactivation: each star makes the respawn countdown 2 s shorter (min 1 s)
+const STATS = [         // index = position in prog.stars (same order as the original's stat ids)
+  { name: "Damage", val: (U, n) => U.dmg[n] + " per hit" },
+  { name: "Health", val: (U, n) => U.hp[n] + " HP" },
+  { name: "Reactivation", val: (U, n) => n ? `respawn −${n * REACT_STEP} s` : "normal respawn" },
+  { name: "Ammo", val: (U, n) => U.ammo[n] + " shots" },
+];
+const XP_PLACE = [250, 150, 100, 50];   // free-for-all / LMS by place (5th and lower get the last value)
+const XP_TEAM = { win: 175, draw: 125, lose: 75 }, XP_TEAMRANK = [75, 25], XP_STAR = 50;
+
+const useUpgrades = () => !!store.get("useup");
+const progKey = b => "prog:" + (b.mac || b.key);
+function prog(b) { const P = store.get(progKey(b)) || {}; P.xp ??= 0; P.stars ??= [0, 0, 0, 0]; return P; }
+function progSave(b, P) { store.set(progKey(b), P); }
+function progInit(b) {   // first time on this phone: start at the level the blaster reports (from the old app)
+  if (store.get(progKey(b))) return;
+  const lv = Math.min(LEVELS.length, Math.max(1, b.attr[8] || 1));
+  progSave(b, { xp: LEVELS[lv - 1][0], stars: [0, 0, 0, 0], factory: b.attr, startLevel: lv });
+}
+const levelOf = xp => { let l = 1; while (l < LEVELS.length && xp >= LEVELS[l][0]) l++; return l; };
+const pointsEarned = lv => LEVELS.slice(1, lv).reduce((s, L) => s + L[1], 0);
+const pointsFree = P => pointsEarned(levelOf(P.xp)) - P.stars.reduce((s, n) => s + n * (n + 1) / 2, 0);
+const levelForStars = n => LEVELS.findIndex(L => L[2] >= n) + 1;
+const levelTxt = b => b.attr ? " · level " + levelOf(prog(b).xp) : b.level != null ? " · level " + b.level : "";
+
+// 0x36 record = same layout as the 0x35 reply. Sent without 0x57 (save), like the original app before
+// every game, so it should only last until the blaster is switched off.
+function factoryBytes(b) { const f = prog(b).factory; return f && f.length >= 13 ? [0x36, ...f.slice(1, 13)] : null; }
+function upgradeBytes(b, cool) {
+  const P = prog(b), f = P.factory || b.attr, U = UPG[b.type], st = P.stars;
+  if (!f || f.length < 13 || !U) return null;
+  return [0x36, P.snd ?? f[1], U.ammo[st[3]], U.dmg[st[0]], f[4], f[5], f[6], U.hp[st[1]], f[8], f[9], f[10], f[11],
+    Math.max(1, cool - REACT_STEP * st[2])];
+}
+const effMaxHP = b => { const u = useUpgrades() && upgradeBytes(b, 10); return u ? u[7] : b.maxHP; };
+// Before a game: send the upgraded stats (or put factory stats back if upgrades were switched off).
+// Returns the respawn countdown to use in 0x4A for this blaster.
+async function prepareStats(b, cool) {
+  const on = useUpgrades(), bytes = on ? upgradeBytes(b, cool) : b.upApplied ? factoryBytes(b) : null;
+  if (!bytes) return cool;
+  await b.send(bytes);
+  b.upApplied = on; b.maxHP = bytes[7]; b.maxAmmo = bytes[2]; b.hp = b.maxHP; b.ammo = b.maxAmmo;
+  return on ? bytes[12] : cool;
+}
+
+let upgFor = null;
+function openUpg(b) { upgFor = b; renderUpg(); $("upg").showModal(); }
+function renderUpg() {
+  const b = upgFor; if (!b) return;
+  const P = prog(b), lv = levelOf(P.xp), U = UPG[b.type], free = pointsFree(P);
+  const lo = LEVELS[lv - 1][0], hi = lv < LEVELS.length ? LEVELS[lv][0] : null;
+  let h = `<h2 style="margin-top:0">${esc(b.name)} · ${TYPES[b.type] || "blaster"}</h2>
+    <div class="row" style="justify-content:space-between"><b>Level ${lv}</b><span class="hint">${hi ? `${P.xp} / ${hi} XP` : `${P.xp} XP · top level`}</span></div>
+    <div class="bar"><i style="width:${hi ? Math.round((P.xp - lo) / (hi - lo) * 100) : 100}%"></i></div>
+    <div class="row" style="justify-content:space-between;margin-top:12px"><span>Upgrade points</span><span class="pts">${free}</span></div>`;
+  h += STATS.map((S, i) => {
+    const n = P.stars[i], cost = n + 1, need = levelForStars(n + 1);
+    const btn = n >= 3 ? `<span class="hint">max</span>` : lv < need ? `<span class="hint">from level ${need}</span>`
+      : `<button class="mini" data-ubuy="${i}" ${free < cost ? "disabled" : ""}>+★ ${cost} pt${cost > 1 ? "s" : ""}</button>`;
+    return `<div class="ustat"><div><b>${S.name}</b> <span class="stars">${"★".repeat(n)}${"☆".repeat(3 - n)}</span>
+      <small>${S.val(U, n)}${n < 3 ? " → " + S.val(U, n + 1) : ""}</small></div>${btn}</div>`;
+  }).join("");
+  const packs = LEVELS[lv - 1][3], snd = Math.min(P.snd ?? (P.factory ? P.factory[1] : 0), packs);
+  h += `<div class="ustat"><div><b>Sound pack</b><small>${packs < 4 ? `next pack at level ${LEVELS.findIndex(L => L[3] > packs) + 1}` : "all packs unlocked"}</small></div>
+    <select data-usnd>${Array.from({ length: packs + 1 }, (_, k) => `<option value="${k}" ${snd === k ? "selected" : ""}>Pack ${k + 1}</option>`).join("")}</select></div>`;
+  h += `<p class="hint">${useUpgrades() ? "Sent to the blaster when a match or free play starts." : "Upgrades are switched off: tick “Use blaster upgrades” in the lobby."} XP comes from your place in a match and from star of the match.</p>`;
+  $("upgbody").innerHTML = h;
+}
+$("upg").addEventListener("click", e => {
+  const b = upgFor, t = e.target.closest("[data-ubuy],[data-urefund],[data-ufactory]");
+  if (!b || !t) return;
+  const P = prog(b);
+  if (t.dataset.ubuy != null) {
+    const i = +t.dataset.ubuy, n = P.stars[i];
+    if (n < 3 && pointsFree(P) >= n + 1 && levelOf(P.xp) >= levelForStars(n + 1)) { P.stars[i]++; progSave(b, P); }
+  } else if (t.dataset.urefund != null) {
+    if (!confirm("Remove all stars and get the points back?")) return;
+    P.stars = [0, 0, 0, 0]; progSave(b, P);
+  } else if (t.dataset.ufactory != null) {
+    const f = factoryBytes(b);
+    if (!f || !b.up) return alert("Connect the blaster first.");
+    if (!confirm("Send this blaster's factory stats (as first read by this phone) to it now?")) return;
+    b.send(f); b.upApplied = false; b.maxHP = f[7]; b.maxAmmo = f[2];
+  }
+  renderUpg(); render(); sendProfile();
+});
+$("upg").addEventListener("change", e => {
+  if (e.target.dataset.usnd == null || !upgFor) return;
+  const P = prog(upgFor); P.snd = +e.target.value; progSave(upgFor, P);
+});
+$("upgclose").onclick = () => { $("upg").close(); render(); };
+
+// XP for one match, original rules. rows = results rows, sorted like the results table.
+function matchXP(rows, R) {
+  const out = new Map();
+  if (rows.length < 2) return out;
+  if (R.teams) {
+    const tot = [0, 1].map(t => rows.filter(r => r.p.gameTeam === t).reduce((s, r) => s + r.score, 0));
+    for (const t of [0, 1]) {
+      const res = tot[0] === tot[1] ? "draw" : tot[t] > tot[1 - t] ? "win" : "lose";
+      rows.filter(r => r.p.gameTeam === t).sort((a, b) => b.score - a.score).forEach((r, i) => {
+        const parts = [[{ win: "team won", draw: "draw", lose: "team lost" }[res], XP_TEAM[res]]];
+        if (XP_TEAMRANK[i]) parts.push([`#${i + 1} in team`, XP_TEAMRANK[i]]);
+        out.set(r.p, parts);
+      });
+    }
+  } else rows.forEach((r, i) => out.set(r.p, [[`place ${i + 1}`, XP_PLACE[Math.min(i, XP_PLACE.length - 1)]]]));
+  out.get([...rows].sort((a, b) => b.score - a.score)[0].p)?.push(["star of the match", XP_STAR]);
+  return out;
+}
+// Add XP to this phone's blasters (each match only once, also after a relay rejoin) and list it.
+function renderXP(rows, R) {
+  $("xp").innerHTML = "";
+  if (!match || !match.mid) return;
+  const done = store.get("xpdone") || [], first = !done.includes(match.mid), xp = matchXP(rows, R), lines = [];
+  for (const r of rows) {
+    const b = match.synced ? (r.p.key === sync.id ? myBlaster() : null) : blasters.find(x => x.key === r.p.key);
+    const parts = xp.get(r.p);
+    if (!b || !b.attr || !parts) continue;
+    const gain = parts.reduce((s, x) => s + x[1], 0), P = prog(b), before = levelOf(P.xp);
+    if (first) { P.xp = Math.min(P.xp + gain, LEVELS[LEVELS.length - 1][0]); progSave(b, P); }
+    const after = levelOf(P.xp);
+    lines.push(`<div class="xpline"><span><b>${esc(r.p.name)}</b><br><small>${parts.map(x => `${x[0]} +${x[1]}`).join(" · ")}</small></span>
+      <span style="text-align:right">+${gain} XP<br>${after > before ? `<span class="lvup">Level ${after}! +${pointsEarned(after) - pointsEarned(before)} pt</span>` : `<small>level ${after}</small>`}</span></div>`);
+  }
+  if (first) { done.push(match.mid); store.set("xpdone", done.slice(-50)); }
+  if (lines.length) $("xp").innerHTML = `<h2>XP${first ? "" : " (already counted)"}</h2>` + lines.join("")
+    + (lines.some(l => l.includes("lvup")) ? `<p class="hint">Spend points with the ★ button next to the blaster in the lobby.</p>` : "");
+}
+
+// ---------- UI ----------
+function show(id) { for (const s of ["setup", "live", "result"]) $(s).hidden = s !== id; }
+function feed(text) {
+  const li = document.createElement("li");
+  const t = match && match.startAt ? fmt(Math.max(0, Math.floor((Date.now() - match.startAt) / 1000))) : "--:--";
+  li.innerHTML = `<time>${t}</time>${esc(text)}`;
+  $("feed").prepend(li);
+}
+function battPct(b) {
+  if (b.batt == null) return null;
+  const [lo, hi] = BATT[b.type] || BATT[0];
+  return Math.max(0, Math.min(100, Math.round((b.batt - lo) / (hi - lo) * 100)));
+}
+function render() {
+  const syncm = playMode === "sync";
+  $("conn").textContent = syncm ? (sync.online ? `relay online · ${sync.roster.filter(r => r.online).length} phones` : sync.want ? "relay offline" : "")
+    : `${connected().length}/${blasters.length} connected`;
+  if (phase === "lobby") renderLobby();
+  if (phase === "live" || phase === "countdown" || phase === "ending") renderBoard();
+}
+function renderLobby() {
+  const syncm = playMode === "sync";
+  $("pm_base").className = syncm ? "" : "on"; $("pm_sync").className = syncm ? "on" : "";
+  $("syncbox").hidden = !syncm;
+  $("blh").textContent = syncm ? "Your blaster" : "Blasters";
+  $("blhint").innerHTML = syncm ? "Switch your blaster on <b>while holding the trigger</b>, then tap Add. Tap the name to rename yourself."
+    : "Switch each blaster on <b>while holding the trigger</b>, then tap Add. Tap a name to rename the player.";
+  const one = syncm && blasters.length >= 1;
+  $("add").disabled = !navigator.bluetooth || one; $("demo").disabled = one;
+  $("sconnect").textContent = sync.want ? "Disconnect" : "Connect";
+  $("sstatus").textContent = !syncm ? "" : sync.online ? `Connected${isHost() ? " · you are the host" : ""}` : sync.want ? "Trying to reach the relay…" : "";
+  const L = $("list");
+  if (!(document.activeElement && L.contains(document.activeElement) && document.activeElement.tagName === "SELECT")) {
+    const team = rules().teams, fr = !syncm && freeState();
+    L.innerHTML = blasters.map((b, i) => {
+      const bp = battPct(b), ft = freeTeam(b);
+      const sel = fr ? `<select data-fteam="${i}">${["Red", "Blue", "Violet"].map((n, v) => `<option value="${v}" ${ft === v ? "selected" : ""}>${n}</option>`).join("")}</select>`
+        + (b.up ? `<button class="ghost" data-rejoin="${i}">${b.freeOut ? "Rejoin" : "↻"}</button>` : "")
+        : team ? `<select data-team="${i}"><option value="0" ${b.team == 0 ? "selected" : ""}>Red</option><option value="1" ${b.team == 1 ? "selected" : ""}>Blue</option></select>` : "";
+      return `<div class="card t${fr ? ft : team ? b.team : 2} ${b.up ? "" : "off"}">
+        <div><div class="nm" data-rename="${i}"><span class="dot ${b.up ? "up" : ""}"></span>${esc(b.name)}${fr && b.freeOut ? " · out" : ""}</div>
+        <div class="meta">${b.type != null ? TYPES[b.type] || "type " + b.type : ""}${levelTxt(b)}${bp != null ? " · battery " + bp + "%" : ""}${b.up ? "" : " · connecting…"}${b instanceof DemoBlaster ? " · demo" : ""}</div></div>
+        <div class="row">${sel}${b.attr && UPG[b.type] ? `<button class="ghost mini" data-upg="${i}" title="Upgrades">★ ${pointsFree(prog(b))}</button>` : ""}
+        <button class="ghost" data-remove="${i}">✕</button></div></div>`;
+    }).join("") || `<p class="hint">No blaster yet.</p>`;
+  }
+  if (syncm) {
+    const team = rules().teams;
+    $("roster").innerHTML = sync.online ? `<h2>Players in room</h2>` + (sync.roster.map(r => `<div class="card t${team ? (r.team ?? 0) : 2} ${r.online ? "" : "off"}"><div>
+      <div class="nm"><span class="dot ${r.ready ? "up" : ""}"></span>${esc(r.name)}${r.id === sync.id ? " (you)" : ""}${r.id === sync.host ? " ★" : ""}</div>
+      <div class="meta">${r.blaster ? `${TYPES[r.blaster.type] || "blaster"}${r.blaster.batt != null ? " · battery " + r.blaster.batt + "%" : ""}${r.blaster.demo ? " · demo" : ""}` : "no blaster"}${r.ready ? "" : " · not ready"}</div></div></div>`).join("") || "") : "";
+    const host = sync.online && isHost();
+    $("settings").hidden = !host; $("waithost").hidden = !sync.online || host;
+    $("start").hidden = !host;
+    $("start").disabled = !sync.roster.some(r => r.ready);
+  } else {
+    $("roster").innerHTML = ""; $("settings").hidden = false; $("waithost").hidden = true; $("start").hidden = false;
+    $("start").disabled = connected().length < 1;
+  }
+}
+function renderBoard() {
+  const m = match; if (!m) return;
+  const lim = m.r.lives !== 255;
+  const me = m.synced ? m.byKey[sync.id] : null;
+  $("minebox").innerHTML = me ? `<div class="mine"><div><b>${me.hp ?? "?"}</b><span>HP</span></div><div><b>${me.ammo ?? "?"}</b><span>Ammo</span></div>${lim ? `<div><b>${me.livesLeft ?? "?"}</b><span>Lives</span></div>` : ""}<div><b>${m.live[me.key].score}</b><span>Score</span></div></div>` : "";
+  const rows = m.players.map(p => ({ p, s: m.live[p.key], score: m.live[p.key].score })).sort((a, b) => b.score - a.score);
+  $("board").innerHTML = `<tr><th>Player</th><th>HP</th><th>Ammo</th><th>K</th><th>D</th>${lim ? "<th>Lives</th>" : ""}<th>Score</th></tr>` + rows.map(({ p, s, score }) => {
+    const hp = p.maxHP ? Math.round((p.hp ?? p.maxHP) / p.maxHP * 100) : 0;
+    const ok = p.up && p.online !== false;
+    return `<tr class="t${p.gameTeam} ${ok ? "" : "off"} ${p === me ? "me" : ""}"><td><span class="dot ${ok ? "up" : ""}"></span>${esc(p.name)}${p.alive ? "" : " ✖"}${s.offline ? " *" : ""}
+      <div class="bar"><i style="width:${hp}%"></i></div></td><td>${p.hp ?? "?"}</td><td>${p.ammo ?? "?"}</td><td>${s.kills}</td><td>${s.deaths}</td>${lim ? `<td>${p.livesLeft ?? "?"}</td>` : ""}<td class="sc">${score}</td></tr>`;
+  }).join("");
+  let w = "";
+  if (phase === "ending") {
+    if (m.synced) {
+      const missing = m.players.filter(p => !(sync.submitted[p.key] || []).includes("final"));
+      if (missing.length) w = `<div class="warn">Waiting for results from <b>${missing.map(p => esc(p.name)).join(", ")}</b>…${isHost() ? ` <button class="ghost" data-skip="all">Finish without them</button>` : ""}</div>`;
+      const b = myBlaster();
+      if (b && !b.up && me) w += `<div class="warn">Your blaster is out of range – bring it closer. <button class="ghost" data-skip="${b.key}">Skip</button></div>`;
+    } else {
+      w = m.players.filter(b => !b.up && !b.skip).map(b => `<div class="warn">Waiting for <b>${esc(b.name)}</b> to come back in range… <button class="ghost" data-skip="${b.key}">Skip</button></div>`).join("");
+    }
+  }
+  $("waiting").innerHTML = w;
+  $("endnow").hidden = m.synced && !isHost();
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-rename],[data-remove],[data-skip],[data-rejoin],[data-upg]");
+  if (!t) return;
+  if (t.dataset.upg != null) openUpg(blasters[+t.dataset.upg]);
+  else if (t.dataset.rejoin != null) freeRejoin(blasters[+t.dataset.rejoin]);
+  else if (t.dataset.rename != null) {
+    const b = blasters[+t.dataset.rename], n = prompt("Player name", b.name);
+    if (n && n.trim()) { b.name = n.trim().slice(0, 20); b.save(); render(); sendProfile(); }
+  } else if (t.dataset.remove != null) {
+    const b = blasters.splice(+t.dataset.remove, 1)[0]; b.disconnect(); render(); sendProfile();
+  } else if (t.dataset.skip === "all") {
+    sync.send({ type: "skip" });
+  } else if (t.dataset.skip) {
+    const b = blasters.find(x => x.key === t.dataset.skip); if (b) { b.skip = true; render(); }
+  }
+});
+document.addEventListener("change", e => {
+  if (e.target.dataset.team != null) { const b = blasters[+e.target.dataset.team]; b.team = +e.target.value; b.save(); e.target.blur(); render(); sendProfile(); }
+  if (e.target.dataset.fteam != null) { e.target.blur(); freeSetTeam(blasters[+e.target.dataset.fteam], +e.target.value); }
+});
+function onModeChange() {
+  const m = $("mode").value;
+  $("custom").hidden = m !== "custom";
+  if (m !== "custom") $("lives").value = String(PRESETS[m].lives);
+  $("modeinfo").textContent = m === "custom" ? "Set your own rules below. Lives and length apply too." : PRESETS[m].info;
+  render();
+}
+function setPlayMode(pm) {
+  if (pm === playMode) return;
+  if (pm === "sync" && blasters.length > 1) { alert("Phone per player uses one blaster per phone. Remove the extra blasters first."); return; }
+  playMode = pm; store.set("playMode", pm);
+  if (pm === "base") syncDisconnect();
+  render();
+}
+$("mode").addEventListener("change", onModeChange);
+$("c_teams").addEventListener("change", render);
+$("pm_base").onclick = () => setPlayMode("base");
+$("pm_sync").onclick = () => setPlayMode("sync");
+$("sconnect").onclick = () => sync.want ? syncDisconnect() : syncConnect();
+// Volume sliders (lobby and live board): sent to this phone's connected blasters on release.
+const showVol = () => {
+  const v = volume();
+  document.querySelectorAll(".vol").forEach(s => s.value = v);
+  document.querySelectorAll(".volv").forEach(s => s.textContent = v === 0 ? "off" : Math.round(v / 31 * 100) + " %");
+};
+document.querySelectorAll(".vol").forEach(s => {
+  s.addEventListener("input", () => { store.set("vol", +s.value); showVol(); });
+  s.addEventListener("change", () => { for (const b of blasters) if (b.up) b.send([0x5B, volume()]); });
+});
+showVol();
+
+// Free play: start an open game on every connected blaster (unlimited lives, long timer,
+// current volume) with no scoring. The blasters run it themselves, so the app can be closed.
+// Teams: each blaster's own free-play team (0 red, 1 blue, 2 violet), changeable while it runs.
+// Ad hoc style: 1 life; an eliminated blaster is out until "Rejoin" restarts its game.
+const freeState = () => { const f = store.get("free"); return f && f.until > Date.now() ? f : null; };
+const freeTeam = b => b.ft ?? (rules().teams ? b.team : 2);
+function showFree() {
+  const f = freeState();
+  $("freeend").hidden = !f;
+  $("freeinfo").hidden = !f;
+  $("free").textContent = f ? "Restart free play" : "Free play (no scoring)";
+  if (f) $("freeinfo").textContent = `Free play${f.lives === 1 ? " (1 life)" : ""} running until ${new Date(f.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}. You can close the app; the blasters keep playing. Change a team or rejoin a player here while the blaster is connected.`;
+}
+async function freeStart(bs, secs, lives) {
+  for (const b of bs) {
+    b.freeOut = false;
+    b.send([0x5B, volume()]);
+    const cool = await prepareStats(b, rules().cool);
+    b.send([0x49, blasters.indexOf(b) + 1, freeTeam(b)]);
+    b.send([0x4A, 0, cool, lives, secs >> 8, secs & 255, 0, 0, 0, 0, 0, 0]);
+  }
+  await Promise.all(bs.map(b => b.q));
+  bs.forEach(b => b.send([0x41, 0, 0]));
+  beep(1400, 400);
+}
+$("free").onclick = async () => {
+  const bs = connected();
+  if (!bs.length) return alert("Connect the blasters first (switched on with the trigger held).");
+  const h = parseFloat(prompt("Free play length in hours (max 18)", "2"));
+  if (!(h > 0)) return;
+  const secs = Math.min(65535, Math.round(h * 3600)), lives = $("free1").checked ? 1 : 255;
+  bs.forEach(b => { b.ft = freeTeam(b); });
+  await freeStart(bs, secs, lives);
+  store.set("free", { until: Date.now() + secs * 1000, lives });
+  showFree(); render();
+};
+async function freeRejoin(b) {
+  const f = freeState(); if (!f || !b.up) return;
+  await freeStart([b], Math.max(1, Math.round((f.until - Date.now()) / 1000)), f.lives);
+  render();
+}
+function freeSetTeam(b, t) {
+  b.ft = t;
+  if (b.up && freeState()) b.send([0x3D, t]);   // SetTeam, mid-game
+  render();
+}
+$("freeend").onclick = () => {
+  connected().forEach(b => { b.send([0x42]); b.freeOut = false; });
+  store.set("free", null); showFree(); render();
+};
+showFree();
+$("useup").checked = useUpgrades();
+$("useup").onchange = e => { store.set("useup", e.target.checked); render(); sendProfile(); };
+$("add").onclick = addBlaster;
+$("demo").onclick = addDemo;
+$("start").onclick = () => {
+  beep(1, 1);
+  if (playMode === "sync") { const r = matchRules(); sync.send({ type: "start", cfg: { rules: r, cd: Math.max(5, +$("cd").value), mid: Date.now() } }); }
+  else startMatch();
+};
+$("endnow").onclick = () => { if (!confirm("End the match now?")) return; match && match.synced ? sync.send({ type: "end" }) : endMatch(); };
+$("again").onclick = () => {
+  if (match && match.synced && isHost()) sync.send({ type: "reset" });
+  match = null; phase = "lobby"; show("setup"); $("waiting").innerHTML = ""; render();
+};
+document.addEventListener("visibilitychange", () => { if (match && document.visibilityState === "visible") navigator.wakeLock?.request("screen").then(w => match && (match.wake = w)).catch(() => {}); });
+$("relay").value = store.get("relay") || "";
+$("room").value = store.get("room") || "";
+if (!navigator.bluetooth) { $("nobt").hidden = false; }
+if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+onModeChange();
+</script>
+</body>
+</html>
