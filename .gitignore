@@ -1,0 +1,10 @@
+*.apk
+*.dll
+decoded/
+work/
+backup/
+logs/
+*.zip
+.claude/
+__pycache__/
+*.pyc
